@@ -4,6 +4,7 @@
 	SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+#include "os2keys.h"
 #include "locale_dialog.h"
 #include "path.h"
 #include "window.h"
@@ -99,6 +100,7 @@ bool Application::event(QEvent* e)
 int main(int argc, char** argv)
 {
 	Application app(argc, argv);
+	new Os2Keys(&app);
 
 	// Load application data
 	const QString appdir = app.applicationDirPath();

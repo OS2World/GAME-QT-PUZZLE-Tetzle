@@ -1,0 +1,148 @@
+# Qt 6 build for OS/2 and ArcaOS (needs gcc-c++, make and qt6-qtbase-devel).
+# A plain Makefile: qmake and CMake cannot parse the include paths of this GCC.
+SHELL = /@unixroot/usr/bin/sh
+export SHELL
+QT = /@unixroot/usr/lib/qt6
+CXXFLAGS = -std=c++17 -O2 -Zomf -march=i686 -mstackrealign -DQT_NO_IPV6 -DQT_NO_DEBUG \
+           -I. -Isrc -I$(QT)/include -I$(QT)/include/QtWidgets -I$(QT)/include/QtGui -I$(QT)/include/QtCore \
+           -DQT_NO_KEYWORDS -DVERSIONSTR=\"3.0.5\" -DTETZLE_DATADIR=\".\"
+LDFLAGS = -Zomf -Zstack 0x2000 -Zhigh-mem -Zlinker "DISABLE 1121" -Zlinker /PM:PM -Zno-fork
+LIBS = -L$(QT)/lib -lQt6Widgets_dll -lQt6Gui_dll -lQt6Core_dll -lpthread -lcx $(EXTRA_LIBS)
+OBJS = add_image.obj appearance_dialog.obj board.obj choose_game_dialog.obj color_button.obj dancing_links.obj edge_scroller.obj fragment_list.obj generator.obj image_properties_dialog.obj locale_dialog.obj main.obj message.obj new_game_tab.obj open_game_tab.obj overview.obj path.obj piece.obj tag_manager.obj thumbnail_delegate.obj thumbnail_loader.obj tile.obj toolbar_list.obj window.obj zoom_slider.obj moc_appearance_dialog.obj moc_board.obj moc_choose_game_dialog.obj moc_color_button.obj moc_edge_scroller.obj moc_image_properties_dialog.obj moc_locale_dialog.obj moc_message.obj moc_new_game_tab.obj moc_open_game_tab.obj moc_overview.obj moc_tag_manager.obj moc_thumbnail_loader.obj moc_window.obj moc_zoom_slider.obj qrc_data.obj qrc_icon.obj
+
+all: tetzle.exe translations-qm
+
+tetzle.exe: $(OBJS)
+	g++ $(LDFLAGS) -o $@ $(OBJS) $(LIBS)
+
+translations-qm:
+	@for f in translations/*.ts; do $(QT)/bin/lrelease.exe -silent $$f -qm $${f%.ts}.qm; done
+
+%.obj: %.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+add_image.obj: src/add_image.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+appearance_dialog.obj: src/appearance_dialog.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+board.obj: src/board.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+choose_game_dialog.obj: src/choose_game_dialog.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+color_button.obj: src/color_button.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+dancing_links.obj: src/dancing_links.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+edge_scroller.obj: src/edge_scroller.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+fragment_list.obj: src/fragment_list.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+generator.obj: src/generator.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+image_properties_dialog.obj: src/image_properties_dialog.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+locale_dialog.obj: src/locale_dialog.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+main.obj: src/main.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+message.obj: src/message.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+new_game_tab.obj: src/new_game_tab.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+open_game_tab.obj: src/open_game_tab.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+overview.obj: src/overview.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+path.obj: src/path.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+piece.obj: src/piece.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+tag_manager.obj: src/tag_manager.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+thumbnail_delegate.obj: src/thumbnail_delegate.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+thumbnail_loader.obj: src/thumbnail_loader.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+tile.obj: src/tile.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+toolbar_list.obj: src/toolbar_list.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+window.obj: src/window.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+zoom_slider.obj: src/zoom_slider.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+moc_appearance_dialog.cpp: src/appearance_dialog.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_board.cpp: src/board.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_choose_game_dialog.cpp: src/choose_game_dialog.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_color_button.cpp: src/color_button.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_edge_scroller.cpp: src/edge_scroller.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_image_properties_dialog.cpp: src/image_properties_dialog.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_locale_dialog.cpp: src/locale_dialog.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_message.cpp: src/message.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_new_game_tab.cpp: src/new_game_tab.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_open_game_tab.cpp: src/open_game_tab.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_overview.cpp: src/overview.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_tag_manager.cpp: src/tag_manager.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_thumbnail_loader.cpp: src/thumbnail_loader.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_window.cpp: src/window.h
+	$(QT)/bin/moc.exe $< -o $@
+
+moc_zoom_slider.cpp: src/zoom_slider.h
+	$(QT)/bin/moc.exe $< -o $@
+
+qrc_data.cpp: data/data.qrc
+	$(QT)/bin/rcc.exe -name data $< -o $@
+
+qrc_icon.cpp: icons/icon.qrc
+	$(QT)/bin/rcc.exe -name icon $< -o $@
